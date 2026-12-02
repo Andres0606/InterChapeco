@@ -1,4 +1,5 @@
 
+
 // SCREEN — Detalhe de uma frase
 
 import { useCallback, useRef, useState } from 'react';
@@ -18,95 +19,38 @@ import { useTema } from '../theme/useTema';
 
 export function FraseDetalheScreen({ navigation, route }) {
   const { cores } = useTema();
-  const fraseId = route.params?.fraseId ?? route.params?.frase?.id;
 
-  const [frase, setFrase] = useState(null);
-  const [favorita, setFavorita] = useState(false);
-  const [carregando, setCarregando] = useState(true);
-  const [ocupado, setOcupado] = useState(false);
-  const [falando, setFalando] = useState(false);
-  const [erro, setErro] = useState('');
-  const [revisao, setRevisao] = useState(0);
-
-  const consultaAtual = useRef(0);
-  const bloqueio = useRef(false);
-  const audioAtual = useRef(0);
-  const audioAtivo = useRef(false);
-
-  const carregar = useCallback(async () => {
-    const consulta = ++consultaAtual.current;
-
-    setCarregando(true);
-    setErro('');
-
-    try {
-      if (!fraseId) throw new Error('Frase não encontrada.');
-
-      const [resultado, favorito] = await Promise.all([
-        obterFrasePorId(fraseId),
-        verificarFavoritoFrase(fraseId),
-      ]);
-
-      if (consulta !== consultaAtual.current) return;
-
-      setFrase(resultado);
-      setFavorita(favorito.guardado);
-    } catch {
-      if (consulta === consultaAtual.current) {
-        setErro('Não foi possível carregar esta frase.');
-      }
-    } finally {
-      if (consulta === consultaAtual.current) {
-        setCarregando(false);
-      }
-    }
-  }, [fraseId]);
-
-  useFocusEffect(
-    useCallback(() => {
-      audioAtivo.current = false;
-      setFalando(false);
-      carregar();
-
-      return () => {
-        consultaAtual.current += 1;
-        audioAtual.current += 1;
-        audioAtivo.current = false;
-      };
-    }, [carregar, revisao])
+  const estilos = useMemo(
+    () => criarEstilos(cores),
+    [cores]
   );
 
-  async function alternarFavorita() {
-    if (bloqueio.current || carregando) return;
+  const frase =
+    route.params?.frase;
 
-    bloqueio.current = true;
-    setOcupado(true);
+  const categoria =
+    route.params?.categoria;
 
-    const consulta = consultaAtual.current;
+  // ==========================================================
+  // FRASE NÃO ENCONTRADA
+  // ==========================================================
 
-    try {
-      const resultado = favorita
-        ? await removerFavoritoFrase(fraseId)
-        : await adicionarFavoritoFrase(fraseId);
-
-      if (consulta === consultaAtual.current) {
-        setFavorita(resultado.guardado);
-      } else {
-        setRevisao(atual => atual + 1);
-      }
-    } catch {
-      if (navigation.isFocused()) {
-        Alert.alert('Favoritos', 'Não foi possível atualizar o favorito.');
-      }
-
-      setRevisao(atual => atual + 1);
-    } finally {
-      bloqueio.current = false;
-      setOcupado(false);
-    }
+  if (!frase) {
+    return (
+      <ScreenTemplate
+        titulo="Frase"
+        aoVoltar={() => navigation.goBack()}
+      >
+        <Text style={estilos.erro}>
+          Frase não encontrada.
+        </Text>
+      </ScreenTemplate>
+    );
   }
 
-  
+  // ==========================================================
+  // RENDER
+  // ==========================================================
 
   return (
     <ScreenTemplate titulo="Frase"
@@ -120,18 +64,38 @@ export function FraseDetalheScreen({ navigation, route }) {
             {erro || 'Frase não encontrada.'}
           </Text>
 
-          <Button titulo="Tentar novamente" variante="secundario"
-            aoPressionar={carregar} />
-        </View>
-      ) : (
-        <DetalheFrase
-          frase={frase}
-          favorita={favorita}
-          ocupado={ocupado}
-          falando={falando}
-          aoAlternarFavorita={alternarFavorita}
+        <View style={estilos.divisor} />
+
+        <Text style={estilos.espanhol}>
+          {frase.espanhol}
+        </Text>
+
+      </View>
+
+      {/* CATEGORIA */}
+
+      <View style={estilos.categoria}>
+        <Text style={estilos.categoriaTexto}>
+          {categoria?.nome ?? 'Português'}
+        </Text>
+      </View>
+
+      {/* PRONUNCIAÇÃO */}
+
+      <View style={estilos.pronunciacao}>
+
+        <Ionicons
+          name="play-circle-outline"
+          size={22}
+          color={cores.texto}
         />
-      )}
+
+        <Text style={estilos.pronunciacaoTexto}>
+          Escuchar pronunciación
+        </Text>
+
+      </View>
+
     </ScreenTemplate>
   );
 }
