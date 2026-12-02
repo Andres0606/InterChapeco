@@ -139,6 +139,40 @@ useFocusEffect(
   }
 
   // ==========================================================
+  // ADICIONAR OU REMOVER FAVORITO
+  // ==========================================================
+
+  async function alternarGuardado() {
+    if (bloqueio.current) {
+      return;
+    }
+
+    bloqueio.current = true;
+
+    setSalvando(true);
+
+    try {
+      const resultado = guardado
+        ? await removerFavoritoLocal(localId)
+        : await adicionarFavoritoLocal(localId);
+
+      setGuardado(resultado);
+
+    } catch (e) {
+      Alert.alert(
+        'Favoritos',
+        e.message ||
+        'Não foi possível atualizar o favorito.'
+      );
+
+    } finally {
+      bloqueio.current = false;
+
+      setSalvando(false);
+    }
+  }
+
+  // ==========================================================
   // ABRIR MAPA
   // ==========================================================
 
