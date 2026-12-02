@@ -1,224 +1,278 @@
-// ORGANISM — DetalheLocal
+// ORGANISM — DetalheConselho
 
-import { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import {
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 
-import { Card } from '../atoms/Card';
-import { Chip } from '../atoms/Chip';
-import { FotoLocal } from '../atoms/FotoLocal';
-import { MapaLocais } from './MapaLocais';
+import { Ionicons } from '@expo/vector-icons';
 
-import { espacamentos, tipografia } from '../../theme';
+import { AvatarIcone } from '../atoms/AvatarIcone';
+import { Etiqueta } from '../atoms/Etiqueta';
+
+import {
+  espacamentos,
+  raios,
+  tipografia,
+} from '../../theme';
+
 import { useTema } from '../../theme/useTema';
 
-import { usePreferencias } from '../../contexts/PreferenciasContext';
-import { traduzirCategoriaLocal } from '../../i18n/catalogosLocais';
+import {
+  usePreferencias,
+} from '../../contexts/PreferenciasContext';
 
-export function DetalheLocal({
-  local,
-  guardado,
-  salvando = false,
-  aoAlternarGuardado,
-  aoVerMapa,
+import { traduzirPais } from '../../i18n/catalogosPaises';
+
+import {
+  rotuloCatalogo3,
+} from '../../i18n/catalogosGrupo3';
+
+import {
+  formatarDataPublicacao,
+} from '../../utils/formatacao';
+
+export function DetalheConselho({
+  conselho,
+  aoCurtir,
+  ocupado = false,
+  aoEditar,
 }) {
   const { t, idioma } = usePreferencias();
   const { cores } = useTema();
 
-  const estilos = useMemo(() => criarEstilos(cores), [cores]);
-  const locaisMapa = useMemo(() => [local], [local]);
-
-  const temEndereco = !!(local.endereco || local.bairro);
-
-  const temInformacoes = !!(
-    local.horario ||
-    local.telefone ||
-    local.siteUrl
-  );
-
-  const temCoordenadas =
-    Number.isFinite(local.latitude) &&
-    Number.isFinite(local.longitude) &&
-    Math.abs(local.latitude) <= 90 &&
-    Math.abs(local.longitude) <= 180;
+  if (!conselho) return null;
 
   return (
-    <View>
+    <View style={estilos.container}>
 
-      <FotoLocal
-        imagem={
-          local.imagemUrl
-            ? { uri: local.imagemUrl }
-            : undefined
-        }
-        style={estilos.foto}
-      />
+      {/* AUTOR */}
 
-      <Text style={estilos.nome}>
-        {local.nome}
-      </Text>
+      <View style={estilos.cabecalho}>
+        <AvatarIcone
+          icone="person-outline"
+          tamanho={48}
+          uri={conselho.fotoAutor}
+        />
 
-      <Text style={estilos.subtitulo}>
-        {traduzirCategoriaLocal(local.categoria, idioma)}
-      </Text>
-
-      {!!local.descricao && (
-        <Text style={estilos.descricao}>
-          {local.descricao}
-        </Text>
-      )}
-
-      {temEndereco && (
-        <Card style={estilos.endereco}>
-          <Text style={estilos.tituloSecao}>
-            {t('grupo2.g064')}
+        <View style={estilos.dadosAutor}>
+          <Text style={[
+            estilos.autor,
+            { color: cores.texto },
+          ]}>
+            {conselho.autor}
           </Text>
 
-          {!!local.endereco && (
-            <Text style={estilos.rua}>
-              {local.endereco}
-            </Text>
-          )}
-
-          {!!local.bairro && (
-            <Text style={estilos.informacao}>
-              {local.bairro}
-            </Text>
-          )}
-        </Card>
-      )}
-
-      {temInformacoes && (
-        <Card style={estilos.endereco}>
-          <Text style={estilos.tituloSecao}>
-            {t('grupo2.g065')}
+          <Text style={[
+            estilos.legenda,
+            { color: cores.textoSecundario },
+          ]}>
+            {[
+              traduzirPais(conselho.pais, idioma),
+              formatarDataPublicacao(
+                conselho.data,
+                idioma
+              ),
+            ].filter(Boolean).join(' · ')}
           </Text>
+        </View>
 
-          {!!local.horario && (
-            <Text style={estilos.informacao}>
-              {t('grupo2.g066')} {local.horario}
-            </Text>
-          )}
-
-          {!!local.telefone && (
-            <Text style={estilos.informacao}>
-              {t('grupo2.g067')} {local.telefone}
-            </Text>
-          )}
-
-          {!!local.siteUrl && (
-            <Text style={estilos.informacao}>
-              {t('grupo2.g068')} {local.siteUrl}
-            </Text>
-          )}
-        </Card>
-      )}
-
-      <View style={estilos.mapa}>
-        <Text style={estilos.tituloSecao}>
-          {t('grupo2.g069')}
-        </Text>
-
-        {temCoordenadas ? (
-          <MapaLocais
-            locais={locaisMapa}
-            altura={210}
-          />
-        ) : (
-          <Text style={estilos.informacao}>
-            {t('grupo2.g070')}
-          </Text>
+        {conselho.meuConselho && (
+          <Pressable
+            onPress={aoEditar}
+            disabled={ocupado}
+            hitSlop={10}
+            accessibilityRole="button"
+            style={({ pressed }) => [
+              estilos.botaoEditar,
+              (pressed || ocupado) &&
+                estilos.pressionado,
+            ]}
+          >
+            <Ionicons
+              name="create-outline"
+              size={24}
+              color={cores.texto}
+            />
+          </Pressable>
         )}
       </View>
 
-      <View style={estilos.acoes}>
-        <Chip
-          titulo={t('grupo2.g071')}
-          aoPressionar={aoVerMapa}
-        />
+      {/* TÍTULO */}
 
-        <Chip
-          titulo={
-            salvando
-              ? t('grupo2.g072')
-              : guardado
-                ? t('grupo2.g073')
-                : t('grupo2.g074')
-          }
-          variante={guardado ? 'selecionado' : 'suave'}
-          aoPressionar={
-            salvando ? undefined : aoAlternarGuardado
-          }
+      <Text style={[
+        estilos.titulo,
+        { color: cores.texto },
+      ]}>
+        {conselho.texto}
+      </Text>
+
+      {/* CATEGORIA */}
+
+      <View style={estilos.categoria}>
+        <Etiqueta
+          titulo={rotuloCatalogo3(
+            conselho.categoria,
+            t
+          )}
         />
+      </View>
+
+      {/* IMAGEM */}
+
+      {!!conselho.imagem && (
+        <Image
+          source={{ uri: conselho.imagem }}
+          style={estilos.imagem}
+          resizeMode="cover"
+        />
+      )}
+
+      {/* CONTEÚDO */}
+
+      {!!conselho.descricao && (
+        <Text style={[
+          estilos.descricao,
+          { color: cores.texto },
+        ]}>
+          {conselho.descricao}
+        </Text>
+      )}
+
+      {/* CURTIDAS E COMENTÁRIOS */}
+
+      <View style={estilos.interacoes}>
+        <Pressable
+          onPress={aoCurtir}
+          disabled={ocupado}
+          hitSlop={10}
+          accessibilityRole="button"
+          accessibilityLabel={
+            conselho.curtido
+              ? t('grupo3.g086')
+              : t('grupo3.g087')
+          }
+          accessibilityState={{
+            selected: conselho.curtido,
+            disabled: ocupado,
+          }}
+          style={({ pressed }) => [
+            estilos.interacao,
+            (pressed || ocupado) &&
+              estilos.pressionado,
+          ]}
+        >
+          <Ionicons
+            name={
+              conselho.curtido
+                ? 'heart'
+                : 'heart-outline'
+            }
+            size={24}
+            color={
+              conselho.curtido
+                ? cores.perigo
+                : cores.texto
+            }
+          />
+
+          <Text style={[
+            estilos.legenda,
+            { color: cores.textoSecundario },
+          ]}>
+            {conselho.curtidas ?? 0}
+          </Text>
+        </Pressable>
+
+        <View style={estilos.interacao}>
+          <Ionicons
+            name="chatbubble-outline"
+            size={22}
+            color={cores.texto}
+          />
+
+          <Text style={[
+            estilos.legenda,
+            { color: cores.textoSecundario },
+          ]}>
+            {conselho.comentarios ?? 0}
+          </Text>
+        </View>
       </View>
 
     </View>
   );
 }
 
-function criarEstilos(cores) {
-  return StyleSheet.create({
-    foto: {
-      width: '100%',
-      height: 183,
-      borderRadius: 16,
-    },
+// ESTILOS
 
-    nome: {
-      marginTop: espacamentos.md - 4,
-      fontSize: tipografia.titulo,
-      lineHeight: 34,
-      fontWeight: '600',
-      color: cores.texto,
-    },
+const estilos = StyleSheet.create({
+  container: {
+    gap: espacamentos.md,
+  },
 
-    subtitulo: {
-      marginTop: espacamentos.xs,
-      fontSize: tipografia.corpo,
-      fontWeight: '600',
-      color: cores.textoSecundario,
-    },
+  cabecalho: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espacamentos.sm,
+  },
 
-    descricao: {
-      marginTop: espacamentos.md,
-      fontSize: tipografia.corpo,
-      lineHeight: 23,
-      color: cores.texto,
-    },
+  dadosAutor: {
+    flex: 1,
+  },
 
-    endereco: {
-      marginTop: espacamentos.lg - 4,
-      justifyContent: 'center',
-      gap: espacamentos.xs,
-      borderColor: cores.bordaForte,
-    },
+  autor: {
+    fontSize: tipografia.subtitulo,
+    fontWeight: '600',
+  },
 
-    tituloSecao: {
-      fontSize: tipografia.corpo,
-      fontWeight: '700',
-      color: cores.texto,
-      marginBottom: espacamentos.xs,
-    },
+  legenda: {
+    fontSize: tipografia.legenda,
+  },
 
-    rua: {
-      fontSize: tipografia.subtitulo,
-      color: cores.texto,
-    },
+  titulo: {
+    fontSize: tipografia.titulo,
+    fontWeight: '700',
+  },
 
-    informacao: {
-      fontSize: tipografia.corpo,
-      color: cores.textoSecundario,
-    },
+  categoria: {
+    alignSelf: 'flex-start',
+  },
 
-    mapa: {
-      marginTop: espacamentos.lg,
-      gap: espacamentos.xs,
-    },
+  imagem: {
+    width: '100%',
+    height: 210,
+    borderRadius: raios.md,
+  },
 
-    acoes: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: espacamentos.lg,
-      marginTop: espacamentos.lg,
-    },
-  });
-}
+  descricao: {
+    fontSize: tipografia.corpo,
+    lineHeight: 24,
+  },
+
+  interacoes: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    gap: espacamentos.lg,
+    marginTop: espacamentos.sm,
+  },
+
+  interacao: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espacamentos.xs,
+    paddingVertical: espacamentos.xs,
+  },
+
+  botaoEditar: {
+    padding: espacamentos.xs,
+  },
+
+  pressionado: {
+    opacity: 0.5,
+  },
+});
