@@ -1,160 +1,110 @@
-// MOLECULE — CardConselho
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+// SERVICE — Atividades e planos
 
-import { Ionicons } from '@expo/vector-icons';
+const ATIVIDADES = [
+  {
+    id: '1',
 
-import {
-  cores,
-  espacamentos,
-  raios,
-  tipografia,
-} from '../../theme';
+    titulo:
+      'Piquenique no Ecoparque',
 
-export function CardConselho({
-  conselho,
-  curtido = false,
-  aoCurtir,
-}) {
-  return (
-    <View style={estilos.cartao}>
-      <View style={estilos.cabecalho}>
-        <View style={estilos.avatar}>
-          <Ionicons
-            name="person-outline"
-            size={21}
-            color={cores.texto}
-          />
-        </View>
+    categoria: 'Social',
 
-        <Text style={estilos.autor}>
-          {conselho.autor}
-        </Text>
+    data: '14 sept',
+    dataCompleta:
+      '14 de setembro',
 
-        <Text style={estilos.pais}>
-          {conselho.pais}
-        </Text>
-      </View>
+    horario: '15:00',
 
-      <Text style={estilos.texto}>
-        {conselho.texto}
-      </Text>
+    local:
+      'Ecoparque Chapecó',
 
-      <View style={estilos.rodape}>
-        <View style={estilos.categoria}>
-          <Text style={estilos.categoriaTexto}>
-            {conselho.categoria}
-          </Text>
-        </View>
+    interessados: 12,
 
-        <Pressable
-          onPress={aoCurtir}
-          style={({ pressed }) => [
-            estilos.curtidas,
-            pressed && estilos.pressionado,
-          ]}
-          accessibilityRole="button"
-        >
-          <Ionicons
-            name={curtido ? 'heart' : 'heart-outline'}
-            size={18}
-            color={cores.texto}
-          />
+    descricao:
+      'Encontro informal para estudantes de intercâmbio que queiram conhecer gente e passar a tarde no parque.',
 
-          <Text style={estilos.numeroCurtidas}>
-            {conselho.curtidas + (curtido ? 1 : 0)}
-          </Text>
-        </Pressable>
-      </View>
-    </View>
+    imagem:
+      'https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=800&q=80',
+
+    dataOrdenacao:
+      '2026-09-14T15:00:00',
+  },
+
+  {
+    id: '2',
+
+    titulo:
+      'Partida de futebol',
+
+    categoria: 'Social',
+
+    data: '15 sept',
+    dataCompleta:
+      '15 de setembro',
+
+    horario: '17:00',
+
+    local:
+      'Campo universitário',
+
+    interessados: 8,
+
+    descricao:
+      'Partida amistosa de futebol entre estudantes para socializar, praticar esporte e conhecer novas pessoas.',
+
+    imagem:
+      'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=800&q=80',
+
+    dataOrdenacao:
+      '2026-09-15T17:00:00',
+  },
+];
+
+function esperar(ms) {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+export async function obterAtividades(
+  ordenacao = 'recentes'
+) {
+  await esperar(300);
+
+  const lista = [
+    ...ATIVIDADES,
+  ];
+
+  if (
+    ordenacao === 'populares'
+  ) {
+    return lista.sort(
+      (a, b) =>
+        b.interessados -
+        a.interessados
+    );
+  }
+
+  return lista.sort(
+    (a, b) =>
+      new Date(
+        a.dataOrdenacao
+      ) -
+      new Date(
+        b.dataOrdenacao
+      )
   );
 }
 
-const estilos = StyleSheet.create({
-  cartao: {
-    backgroundColor: cores.superficie,
-    borderWidth: 1,
-    borderColor: cores.borda,
-    borderRadius: raios.sm,
-    padding: espacamentos.sm,
-  },
+export async function obterAtividadePorId(
+  id
+) {
+  await esperar(100);
 
-  cabecalho: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: espacamentos.sm,
-  },
-
-  avatar: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: '#AAA8AE',
-    borderWidth: 1,
-    borderColor: cores.texto,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: espacamentos.md,
-  },
-
-  autor: {
-    fontSize: tipografia.subtitulo,
-    fontWeight: '600',
-    color: cores.texto,
-  },
-
-  pais: {
-    marginLeft: espacamentos.md,
-    fontSize: tipografia.legenda,
-    color: cores.textoSecundario,
-  },
-
-  texto: {
-    fontSize: tipografia.legenda,
-    fontWeight: '600',
-    color: cores.texto,
-    marginBottom: espacamentos.sm,
-  },
-
-  rodape: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-
-  categoria: {
-    minWidth: 94,
-    height: 27,
-    paddingHorizontal: espacamentos.md,
-    borderRadius: raios.pill,
-    borderWidth: 1,
-    borderColor: cores.borda,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  categoriaTexto: {
-    fontSize: 11,
-    color: cores.texto,
-  },
-
-  curtidas: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espacamentos.xs,
-    padding: espacamentos.xs,
-  },
-
-  numeroCurtidas: {
-    fontSize: tipografia.legenda,
-    color: cores.textoSecundario,
-  },
-
-  pressionado: {
-    opacity: 0.5,
-  },
-});
+  return (
+    ATIVIDADES.find(
+      (atividade) =>
+        atividade.id === id
+    ) ?? null
+  );
+} 
